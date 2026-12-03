@@ -14,7 +14,7 @@ services:
       - SSL_CERT_FILE=${SSL_CERT_FILE}
     volumes:
       - gitea-data:/data
-      - ./ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
+      - ../certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
     ports:
       - "222:22"
     restart: always

@@ -31,7 +31,7 @@ services:
     restart: always
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      - ./ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
+      - ../certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
     environment:
       - DRONE_RPC_PROTO=http
       - DRONE_RPC_HOST=drone-server:80
