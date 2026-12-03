@@ -5,6 +5,8 @@ services:
         image: semaphoreui/semaphore:v2.16.35
         volumes:
             - semaphore-data:/var/semaphore
+            - ../certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
+            - ./gitconfig:/etc/gitconfig:ro
         environment:
             - SEMAPHORE_DB_DIALECT=postgres
             - SEMAPHORE_ADMIN=${SEMAPHORE_ADMIN}
@@ -16,6 +18,8 @@ services:
             - SEMAPHORE_DB_HOST=${SEMAPHORE_DB_HOST}
             - SEMAPHORE_DB_PORT=${SEMAPHORE_DB_PORT}
             - SEMAPHORE_DB=${SEMAPHORE_DB}
+            - SSL_CERT_FILE=${SSL_CERT_FILE}
+            - GIT_SSL_CAINFO=${GIT_SSL_CAINFO}
         networks:
             - homelab-net
             - semaphore-net
