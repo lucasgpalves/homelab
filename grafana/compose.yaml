@@ -1,6 +1,6 @@
 services:
   grafana:
-    image: grafana/grafana:main-ubuntu
+    image: grafana/grafana:13.3.3
     container_name: grafana
     restart: unless-stopped
     volumes:
