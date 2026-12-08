@@ -6,7 +6,7 @@ services:
       - "80"
     volumes:
       - drone-data:/data
-      - ./ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
+      - ../certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
     restart: always
     environment:
       - DRONE_GITEA_SERVER=${DRONE_GITEA_SERVER}
