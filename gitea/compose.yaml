@@ -11,6 +11,7 @@ services:
       - GITEA__database__USER=${GITEA_DB_USER}
       - GITEA__database__PASSWD=${GITEA_DB_PASSWD}
       - GITEA__webhook__ALLOWED_HOST_LIST=${GITEA_WEBHOOK_ALLOWED}
+      - GITEA__actions__ENABLED=false
       - SSL_CERT_FILE=${SSL_CERT_FILE}
     volumes:
       - gitea-data:/data
