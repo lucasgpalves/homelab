@@ -26,7 +26,7 @@ services:
   drone-runner:
     depends_on:
       - drone-server
-    image: drone/drone-runner-docker:1.8
+    image: drone/drone-runner-docker:1.8.5
     container_name: drone-runner
     restart: always
     volumes:
