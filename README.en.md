@@ -15,7 +15,7 @@ Goal: practice near-real infrastructure — Git, CI/CD, observability, internal 
 | DNS | dnsmasq | Resolves `*.lab.home.arpa` on the LAN |
 | Proxy | Nginx | HTTP→HTTPS entrypoint (`:80` / `:443`) |
 | TLS | mkcert | Local CA + `*.lab.home.arpa` certificate |
-| Database | PostgreSQL 15 | Single instance, `gitea` and `zabbix` DBs |
+| Database | PostgreSQL 17 | Single instance, `gitea`, `semaphore`, `vaultwarden` and `zabbix` DBs |
 | Git | Gitea | Repositories |
 | CI/CD | Drone | Pipelines integrated with Gitea |
 | Monitoring | Zabbix + Grafana | Metrics and dashboards |
