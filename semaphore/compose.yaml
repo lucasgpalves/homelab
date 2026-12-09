@@ -2,7 +2,7 @@ services:
     semaphore:
         container_name: semaphore
         restart: unless-stopped
-        image: semaphoreui/semaphore:v2.16.35
+        image: semaphoreui/semaphore:v2.20.24
         volumes:
             - semaphore-data:/var/semaphore
             - ../certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
