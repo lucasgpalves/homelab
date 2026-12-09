@@ -3,7 +3,7 @@ services:
     container_name: dnsmasq
     restart: always
     network_mode: host
-    image: strm/dnsmasq
+    image: dockurr/dnsmasq:2.93
     volumes:
       - ./dnsmasq.conf:/etc/dnsmasq.conf
       - ./dnsmasq.hosts:/etc/dnsmasq.hosts
