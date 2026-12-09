@@ -33,7 +33,7 @@ trigger:
     - custom
   branch:
     - main
-    
+
 steps:
   - name: secrets
     image: zricethezav/gitleaks:v8.21.2
