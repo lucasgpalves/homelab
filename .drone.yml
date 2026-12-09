@@ -6,8 +6,6 @@ trigger:
   event:
     - cron
     - custom
-  cron:
-    - renovate-weekly
 
 steps:
   - name: renovate
