@@ -15,7 +15,7 @@ Objetivo: praticar infraestrutura próxima de cenários reais — Git, CI/CD, ob
 | DNS | dnsmasq | Resolve `*.lab.home.arpa` na LAN |
 | Proxy | Nginx | Entrada HTTP→HTTPS (`:80` / `:443`) |
 | TLS | mkcert | CA local + certificado `*.lab.home.arpa` |
-| Banco | PostgreSQL 15 | Instância única, DBs `gitea`, `zabbix` e `vaultwarden` |
+| Banco | PostgreSQL 17 | Instância única, DBs `gitea`, `semaphore`, `zabbix` e `vaultwarden` |
 | Git | Gitea | Repositórios |
 | CI/CD | Drone | Pipelines integrados ao Gitea |
 | Monitoramento | Zabbix + Grafana | Métricas e dashboards |
