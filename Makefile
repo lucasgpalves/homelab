@@ -1,9 +1,15 @@
-.PHONY: help networks up down restart ps logs check-env tls-certs \
-	up-infra up-apps \
-	db gitea zabbix grafana drone semaphore nginx dnsmasq vault
-
 COMPOSE := docker compose
 NETWORKS := homelab-net gitea-net zabbix-net vault-net semaphore-net
+
+INFRA := dnsmasq db nginx vaultwarden
+APPS  := gitea zabbix grafana drone semaphore
+
+REQUIRED_ENV := db gitea zabbix grafana
+OPTIONAL_ENV := drone semaphore nginx vaultwarden
+
+.PHONY: help networks up down restart ps logs check-env tls-certs \
+	up-infra up-apps \
+	$(INFRA) $(APPS)
 
 help:
 	@echo "Homelab — alvos disponíveis:"
@@ -11,8 +17,8 @@ help:
 	@echo "  make check-env  - verifica se os .env necessários existem"
 	@echo "  make tls-certs  - gera CA/certificados mkcert (*.lab.home.arpa)"
 	@echo "  make up         - sobe o ambiente completo (redes + stacks)"
-	@echo "  make up-infra   - sobe dnsmasq, db e nginx"
-	@echo "  make up-apps    - sobe gitea, zabbix, grafana, drone, semaphore"
+	@echo "  make up-infra   - sobe $(INFRA)"
+	@echo "  make up-apps    - sobe $(APPS)"
 	@echo "  make down       - para todos os stacks (redes preservadas)"
 	@echo "  make restart    - reinicia o ambiente"
 	@echo "  make ps         - lista containers"
@@ -31,24 +37,14 @@ networks:
 
 check-env:
 	@missing=0; \
-	for f in db/.env gitea/.env zabbix/.env grafana/.env; do \
-		if [ ! -f $$f ]; then \
-			echo "Faltando: $$f"; \
-			missing=1; \
+	for s in $(REQUIRED_ENV); do \
+		if [ ! -f $$s/.env ]; then echo "Faltando: $$s/.env"; missing=1; fi; \
+	done; \
+	for s in $(OPTIONAL_ENV); do \
+		if [ ! -f $$s/.env ]; then \
+			echo "Aviso: $$s/.env não encontrado (copie de $$s/.env.$$s.example)"; \
 		fi; \
 	done; \
-	if [ ! -f drone/.env ]; then \
-		echo "Aviso: drone/.env não encontrado (copie de .env.drone.example)"; \
-	fi; \
-	if [ ! -f semaphore/.env ]; then \
-		echo "Aviso: semaphore/.env não encontrado (copie de .env.semaphore.example)"; \
-	fi; \
-	if [ ! -f nginx/.env ]; then \
-		echo "Aviso: nginx/.env não encontrado (copie de .env.nginx.example)"; \
-	fi; \
-	if [ ! -f vaultwarden/.env ]; then \
-		echo "Aviso: drone/.env não encontrado (copie de .env.drone.example)"; \
-	fi; \
 	if [ $$missing -ne 0 ]; then \
 		echo "Crie os .env obrigatórios antes de subir o ambiente."; \
 		exit 1; \
@@ -60,28 +56,25 @@ up-infra: networks
 		echo "Certificados TLS ausentes — gerando com mkcert..."; \
 		bash nginx/generate-certs.sh; \
 	fi
-	@$(COMPOSE) -f dnsmasq/compose.yaml --project-directory dnsmasq up -d
-	@$(COMPOSE) -f db/compose.yaml --project-directory db up -d
-	@$(COMPOSE) -f nginx/compose.yaml --project-directory nginx up -d
-	@$(COMPOSE) -f vaultwarden/compose.yaml --project-directory vaultwarden up -d
+	@for s in $(INFRA); do \
+		$(COMPOSE) -f $$s/compose.yaml --project-directory $$s up -d; \
+	done
 
-up-apps: check-env
-	@$(COMPOSE) -f gitea/compose.yaml --project-directory gitea up -d
-	@$(COMPOSE) -f zabbix/compose.yaml --project-directory zabbix up -d
-	@$(COMPOSE) -f grafana/compose.yaml --project-directory grafana up -d
-	@$(COMPOSE) -f drone/compose.yaml --project-directory drone up -d
-	@$(COMPOSE) -f semaphore/compose.yaml --project-directory semaphore up -d
+
+up-apps: check-env networks
+	@for s in $(APPS); do \
+		$(COMPOSE) -f $$s/compose.yaml --project-directory $$s up -d; \
+	done
 
 up: check-env up-infra up-apps
 	@echo "Ambiente iniciado."
 	@$(MAKE) --no-print-directory ps
 
 down:
-	@for stack in semaphore drone grafana zabbix gitea vault nginx db dnsmasq; do \
+	@for stack in $$(printf '%s\n' $(APPS) | tac) $$(printf '%s\n' $(INFRA) | tac); do \
 		echo "<< $$stack"; \
 		$(COMPOSE) -f $$stack/compose.yaml --project-directory $$stack down || true; \
 	done
-	@echo "Stacks parados (redes preservadas)."
 
 restart: down up
 
@@ -95,11 +88,7 @@ ifndef STACK
 endif
 	@$(COMPOSE) -f $(STACK)/compose.yaml --project-directory $(STACK) logs -f --tail=100
 
-db dnsmasq vaultwarden nginx: networks
+$(INFRA) $(APPS): networks
 	@$(COMPOSE) -f $@/compose.yaml --project-directory $@ up -d
 
-gitea zabbix grafana: networks check-env
-	@$(COMPOSE) -f $@/compose.yaml --project-directory $@ up -d
-
-drone semaphore: networks
-	@$(COMPOSE) -f $@/compose.yaml --project-directory $@ up -d
+$(REQUIRED_ENV): check-env
