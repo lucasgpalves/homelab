@@ -1,7 +1,7 @@
 COMPOSE := docker compose
 NETWORKS := homelab-net gitea-net zabbix-net vault-net semaphore-net
 
-INFRA := dnsmasq db nginx vaultwarden
+INFRA := dnsmasq db nginx prometheus vaultwarden
 APPS  := gitea zabbix grafana drone semaphore
 
 REQUIRED_ENV := db gitea zabbix grafana
