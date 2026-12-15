@@ -3,8 +3,6 @@ services:
   app:
     image: nextcloud:35.0.4-apache
     restart: always
-    ports:
-      - 8080:80
     volumes:
       - nextcloud-data:/var/www/html
       - ../certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
@@ -24,8 +22,10 @@ services:
       - REDIS_HOST=${REDIS_HOST}
       - SSL_CERT_FILE=${SSL_CERT_FILE}
     networks:
-      - nextcloud-net
+      - homelab-net
       - nextcloud-db-net
+      - nextcloud-proxy-net
+      - nextcloud-net
 
   redis:
     image: valkey/valkey:9.2.2
@@ -41,7 +41,10 @@ volumes:
   nextcloud-data:
 
 networks:
-  nextcloud-net:
+  homelab-net:
     external: true
+  nextcloud-net:
   nextcloud-db-net:
+    external: true
+  nextcloud-proxy-net:
     external: true

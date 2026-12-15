@@ -12,6 +12,7 @@ services:
       - SSL_CERT_FILE=${SSL_CERT_FILE}
     networks:
       - homelab-net
+      - grafana-proxy-net
     extra_hosts:
       - "zabbix.lab.home.arpa:host-gateway"
 
@@ -19,7 +20,7 @@ volumes:
   grafana-data:
 
 networks:
-  zabbix-net:
-    external: true
   homelab-net:
+    external: true
+  grafana-proxy-net:
     external: true

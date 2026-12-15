@@ -11,12 +11,15 @@ services:
       - vault-data:/data
     networks:
       - homelab-net
-      - vault-net
+      - vault-db-net
+      - vault-proxy-net
 
 networks:
   homelab-net:
     external: true
-  vault-net:
+  vault-db-net:
+    external: true
+  vault-proxy-net:
     external: true
 
 volumes:

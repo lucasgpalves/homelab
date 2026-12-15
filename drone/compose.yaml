@@ -21,6 +21,7 @@ services:
       - "gitea.lab.home.arpa:host-gateway"
     networks:
       - homelab-net
+      - drone-proxy-net
       - drone-net
 
   drone-runner:
@@ -45,6 +46,8 @@ services:
 
 networks:
   homelab-net:
+    external: true
+  drone-proxy-net:
     external: true
   drone-net:
     name: drone-net

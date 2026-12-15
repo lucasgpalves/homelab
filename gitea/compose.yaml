@@ -24,12 +24,15 @@ services:
     restart: always
     networks:
       - homelab-net
-      - gitea-net
+      - gitea-db-net
+      - gitea-proxy-net
 
 networks:
-  gitea-net:
-    external: true
   homelab-net:
+    external: true
+  gitea-db-net:
+    external: true
+  gitea-proxy-net:
     external: true
 
 volumes:

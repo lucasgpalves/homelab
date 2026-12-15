@@ -8,23 +8,9 @@ services:
       - db-data-17:/var/lib/postgresql/data
       - ./init:/docker-entrypoint-initdb.d:ro
     restart: always
-    networks:
-      - gitea-net
-      - zabbix-net
-      - vault-net
-      - semaphore-net
     expose:
       - "5432"
-
-networks:
-  gitea-net:
-    external: true
-  zabbix-net:
-    external: true
-  vault-net:
-    external: true
-  semaphore-net:
-    external: true
+    # Redes: db/compose.networks.yaml via scripts/generate-networks-database.sh (make db-networks)
 
 volumes:
   db-data-17:

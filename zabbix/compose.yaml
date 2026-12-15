@@ -17,6 +17,7 @@ services:
       - ../certs/ca-bundle.crt:/etc/ssl/certs/ca-certificates.crt:ro
     networks:
       - zabbix-net
+      - zabbix-db-net
 
   zabbix-web:
     image: zabbix/zabbix-web-nginx-pgsql:alpine-8.0.0
@@ -32,13 +33,19 @@ services:
       - ZBX_SERVER_HOST=zabbix-server
       - PHP_TZ=${PHP_TZ}
     networks:
-      - zabbix-net
       - homelab-net
+      - zabbix-net
+      - zabbix-db-net
+      - zabbix-proxy-net
 
 networks:
+  homelab-net:
+    external: true
   zabbix-net:
     external: true
-  homelab-net:
+  zabbix-db-net:
+    external: true
+  zabbix-proxy-net:
     external: true
 
 volumes:

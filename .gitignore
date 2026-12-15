@@ -4,6 +4,10 @@
 dnsmasq.conf
 dnsmasq.hosts
 
+# Gerados por make db-networks / proxy-networks
+db/compose.networks.yaml
+nginx/compose.networks.yaml
+
 # TLS (mkcert)
 nginx/certs/
 nginx/.bin/

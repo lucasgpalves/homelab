@@ -23,12 +23,15 @@ services:
             - GIT_SSL_CAINFO=${GIT_SSL_CAINFO}
         networks:
             - homelab-net
-            - semaphore-net
+            - semaphore-db-net
+            - semaphore-proxy-net
 
 networks:
   homelab-net:
     external: true
-  semaphore-net:
+  semaphore-db-net:
+    external: true
+  semaphore-proxy-net:
     external: true
 volumes:
     semaphore-data:
