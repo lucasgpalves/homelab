@@ -63,8 +63,13 @@ networks:
 		echo "Nenhuma rede externa $(HOST_NETWORKS_ENABLED vazio)."; \
 	else \
 		for net in $(NETWORKS); do \
-			docker network inspect $$net >/dev/null 2>&1 \
-				|| (echo "Criando rede $$net" && docker network create $$net); \
+			if docker network inspect $$net >/dev/null 2>&1; then \
+				continue; \
+			fi; \
+			case " $(DB_NETWORKS) " in \
+				*" $$net "*) echo "Criando rede interna $$net"; docker network create --internal $$net ;; \
+				*)           echo "Criando rede $$net";          docker network create $$net ;; \
+			esac; \
 		done; \
 		echo "Redes prontas: $(NETWORKS)"; \
 	fi
