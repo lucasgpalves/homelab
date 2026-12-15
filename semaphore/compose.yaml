@@ -22,13 +22,10 @@ services:
             - SSL_CERT_FILE=${SSL_CERT_FILE}
             - GIT_SSL_CAINFO=${GIT_SSL_CAINFO}
         networks:
-            - homelab-net
             - semaphore-db-net
             - semaphore-proxy-net
 
 networks:
-  homelab-net:
-    external: true
   semaphore-db-net:
     external: true
   semaphore-proxy-net:
