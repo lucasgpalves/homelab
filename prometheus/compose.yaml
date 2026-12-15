@@ -1,0 +1,33 @@
+services:
+  prometheus:
+    container_name: prometheus
+    image: prom/prometheus:v3.17.0
+    restart: unless-stopped
+    environment:
+      - SSL_CERT_FILE=${SSL_CERT_FILE}
+    volumes:
+      - ../certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - homelab-net
+
+  node-exporter:
+    container_name: node-exporter
+    image: prom/node-exporter:v1.13.1
+    restart: unless-stopped
+    pid: host
+    network_mode: host
+    volumes:
+      - /:/host:ro,rslave
+    command:
+      - --path.rootfs=/host
+
+volumes:
+  prometheus-data:
+
+networks:
+  homelab-net:
+    external: true
