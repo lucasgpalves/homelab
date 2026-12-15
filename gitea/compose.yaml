@@ -23,13 +23,10 @@ services:
       - "222:22"
     restart: always
     networks:
-      - homelab-net
       - gitea-db-net
       - gitea-proxy-net
 
 networks:
-  homelab-net:
-    external: true
   gitea-db-net:
     external: true
   gitea-proxy-net:
