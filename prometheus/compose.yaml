@@ -14,11 +14,11 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:
-      - homelab-net
+      - prometheus-proxy-net
 
 volumes:
   prometheus-data:
 
 networks:
-  homelab-net:
+  prometheus-proxy-net:
     external: true
