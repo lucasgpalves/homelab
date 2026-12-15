@@ -23,7 +23,6 @@ services:
       - REDIS_HOST=${REDIS_HOST}
       - SSL_CERT_FILE=${SSL_CERT_FILE}
     networks:
-      - homelab-net
       - nextcloud-db-net
       - nextcloud-proxy-net
       - nextcloud-net
@@ -44,8 +43,6 @@ volumes:
   nextcloud-data:
 
 networks:
-  homelab-net:
-    external: true
   nextcloud-net:
     external: true
   nextcloud-db-net:
