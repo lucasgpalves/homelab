@@ -56,7 +56,7 @@ help:
 	@echo "  make show-infra       	- lista recursos de networks"
 
 tls-certs:
-	@bash nginx/generate-certs.sh
+	@bash $(SCRIPTS)/generate-certs.sh
 
 networks:
 	@if [ -z "$(NETWORKS)" ]; then \
@@ -103,7 +103,7 @@ up: check-env networks
 	@if echo " $(STACKS) " | grep -q " nginx "; then \
 		if [ ! -f nginx/certs/homelab.pem ] || [ ! -f nginx/certs/homelab-key.pem ]; then \
 			echo "Certificados TLS ausentes — gerando com mkcert..."; \
-			bash nginx/generate-certs.sh; \
+			bash $(SCRIPTS)/generate-certs.sh; \
 		fi; \
 	fi
 	@for s in $(STACKS); do \
