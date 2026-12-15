@@ -1,29 +1,45 @@
 COMPOSE := docker compose
+
+# Config local por máquina (gitignored). Copie de .env.example.
+ifneq (,$(wildcard .env))
+include .env
+export
+endif
+
+ifndef HOST_STACKS_ENABLED
+$(error Defina HOST_STACKS_ENABLED no .env da raiz (veja .env.example). Ordem da lista = ordem de subida.)
+endif
+
+# Ordem de HOST_STACKS_ENABLED é a ordem de boot; down usa a inversa.
+STACKS := $(HOST_STACKS_ENABLED)
+
+# Catálogo de pastas com compose.yaml (alvos avulsos: make <stack>)
+ALL_STACKS := dnsmasq db nginx prometheus vaultwarden gitea zabbix grafana \
+	drone semaphore nextcloud node-exporter zabbix-agent2
+
 NETWORKS := homelab-net gitea-net zabbix-net vault-net semaphore-net
 
-INFRA := dnsmasq db nginx prometheus vaultwarden
-APPS  := gitea zabbix grafana drone semaphore
+# Stacks que exigem <stack>/.env quando estão em HOST_STACKS_ENABLED
+REQUIRES_ENV := db nginx prometheus vaultwarden gitea zabbix grafana \
+	drone semaphore nextcloud zabbix-agent2
 
-REQUIRED_ENV := db gitea zabbix grafana
-OPTIONAL_ENV := drone semaphore nginx vaultwarden
+REQUIRED_ENV := $(filter $(REQUIRES_ENV),$(STACKS))
 
-.PHONY: help networks up down restart ps logs check-env tls-certs \
-	up-infra up-apps \
-	$(INFRA) $(APPS)
+.PHONY: help networks up down restart ps logs check-env tls-certs $(ALL_STACKS)
 
 help:
 	@echo "Homelab — alvos disponíveis:"
 	@echo "  make networks   - cria as redes Docker externas"
-	@echo "  make check-env  - verifica se os .env necessários existem"
+	@echo "  make check-env  - verifica .env da raiz e dos stacks ativos"
 	@echo "  make tls-certs  - gera CA/certificados mkcert (*.lab.home.arpa)"
-	@echo "  make up         - sobe o ambiente completo (redes + stacks)"
-	@echo "  make up-infra   - sobe $(INFRA)"
-	@echo "  make up-apps    - sobe $(APPS)"
-	@echo "  make down       - para todos os stacks (redes preservadas)"
-	@echo "  make restart    - reinicia o ambiente"
+	@echo "  make up         - sobe HOST_STACKS_ENABLED (ordem do .env)"
+	@echo "  make down       - para os stacks ativos (ordem inversa)"
+	@echo "  make restart    - down + up"
 	@echo "  make ps         - lista containers"
 	@echo "  make logs STACK=<nome>  - logs de um stack (ex.: zabbix)"
 	@echo "  make <stack>    - sobe um stack isolado"
+	@echo ""
+	@echo "HOST_STACKS_ENABLED: $(STACKS)"
 
 tls-certs:
 	@bash nginx/generate-certs.sh
@@ -37,43 +53,44 @@ networks:
 
 check-env:
 	@missing=0; \
+	if [ ! -f .env ]; then \
+		echo "Faltando: .env (copie de .env.example)"; \
+		missing=1; \
+	fi; \
 	for s in $(REQUIRED_ENV); do \
-		if [ ! -f $$s/.env ]; then echo "Faltando: $$s/.env"; missing=1; fi; \
-	done; \
-	for s in $(OPTIONAL_ENV); do \
 		if [ ! -f $$s/.env ]; then \
-			echo "Aviso: $$s/.env não encontrado (copie de $$s/.env.$$s.example)"; \
+			echo "Faltando: $$s/.env"; \
+			missing=1; \
 		fi; \
 	done; \
 	if [ $$missing -ne 0 ]; then \
-		echo "Crie os .env obrigatórios antes de subir o ambiente."; \
+		echo "Crie os .env necessários antes de subir o ambiente."; \
 		exit 1; \
 	fi; \
-	echo "Arquivos .env obrigatórios OK."
+	echo "Arquivos .env OK para stacks: $(STACKS)"
 
-up-infra: networks
-	@if [ ! -f nginx/certs/homelab.pem ] || [ ! -f nginx/certs/homelab-key.pem ]; then \
-		echo "Certificados TLS ausentes — gerando com mkcert..."; \
-		bash nginx/generate-certs.sh; \
+up: check-env networks
+	@if echo " $(STACKS) " | grep -q " nginx "; then \
+		if [ ! -f nginx/certs/homelab.pem ] || [ ! -f nginx/certs/homelab-key.pem ]; then \
+			echo "Certificados TLS ausentes — gerando com mkcert..."; \
+			bash nginx/generate-certs.sh; \
+		fi; \
 	fi
-	@for s in $(INFRA); do \
+	@for s in $(STACKS); do \
+		if [ ! -f $$s/compose.yaml ]; then \
+			echo "ERRO: stack '$$s' sem $$s/compose.yaml"; \
+			exit 1; \
+		fi; \
+		echo ">> $$s"; \
 		$(COMPOSE) -f $$s/compose.yaml --project-directory $$s up -d; \
 	done
-
-
-up-apps: check-env networks
-	@for s in $(APPS); do \
-		$(COMPOSE) -f $$s/compose.yaml --project-directory $$s up -d; \
-	done
-
-up: check-env up-infra up-apps
-	@echo "Ambiente iniciado."
+	@echo "Ambiente iniciado (HOST_STACKS_ENABLED)."
 	@$(MAKE) --no-print-directory ps
 
 down:
-	@for stack in $$(printf '%s\n' $(APPS) | tac) $$(printf '%s\n' $(INFRA) | tac); do \
-		echo "<< $$stack"; \
-		$(COMPOSE) -f $$stack/compose.yaml --project-directory $$stack down || true; \
+	@for s in $$(printf '%s\n' $(STACKS) | tac); do \
+		echo "<< $$s"; \
+		$(COMPOSE) -f $$s/compose.yaml --project-directory $$s down || true; \
 	done
 
 restart: down up
@@ -88,7 +105,5 @@ ifndef STACK
 endif
 	@$(COMPOSE) -f $(STACK)/compose.yaml --project-directory $(STACK) logs -f --tail=100
 
-$(INFRA) $(APPS): networks
+$(ALL_STACKS): networks
 	@$(COMPOSE) -f $@/compose.yaml --project-directory $@ up -d
-
-$(REQUIRED_ENV): check-env

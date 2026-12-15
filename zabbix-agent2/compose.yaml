@@ -4,9 +4,9 @@ services:
     container_name: zabbix-agent2
     restart: unless-stopped
     environment:
-      ZBX_SERVER_HOST=${ZABBIX_SERVER}
-      ZBX_SERVER_PORT=10051
-      ZBX_HOSTNAME=${AGENT_HOSTNAME}
+      - ZBX_SERVER_HOST=${ZABBIX_SERVER}
+      - ZBX_SERVER_PORT=10051
+      - ZBX_HOSTNAME=${AGENT_HOSTNAME}
     ports:
       - "10050:10050"
     volumes:
