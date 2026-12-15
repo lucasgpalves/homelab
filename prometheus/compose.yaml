@@ -9,6 +9,8 @@ services:
       - ../certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt:ro
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
+    dns:
+      - ${DNS_SERVER}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:

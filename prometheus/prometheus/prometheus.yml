@@ -15,4 +15,4 @@ scrape_configs:
 
   - job_name: 'node-exporter-2'
     static_configs:
-      - targets: ['host.docker.internal:9100']
+      - targets: ['homelab-2.lab.home.arpa:9100']
