@@ -16,17 +16,6 @@ services:
     networks:
       - homelab-net
 
-  node-exporter:
-    container_name: node-exporter
-    image: prom/node-exporter:v1.13.1
-    restart: unless-stopped
-    pid: host
-    network_mode: host
-    volumes:
-      - /:/host:ro,rslave
-    command:
-      - --path.rootfs=/host
-
 volumes:
   prometheus-data:
 

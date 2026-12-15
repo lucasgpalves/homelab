@@ -1,0 +1,23 @@
+services:
+  zabbix-agent2:
+    image: zabbix/zabbix-agent2:alpine-8.0.0
+    container_name: zabbix-agent2
+    restart: unless-stopped
+    environment:
+      ZBX_SERVER_HOST=zabbix-server
+      ZBX_SERVER_PORT=10051
+      ZBX_HOSTNAME=${AGENT_HOSTNAME}
+    ports:
+      - "10050:10050"
+    volumes:
+      - zabbix-agent2-d:/var/lib/zabbix
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - zabbix-net
+  
+networks:
+  zabbix-net:
+    external: true
+
+volumes:
+  zabbix-agent2-d:
