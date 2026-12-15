@@ -33,14 +33,11 @@ services:
       - ZBX_SERVER_HOST=zabbix-server
       - PHP_TZ=${PHP_TZ}
     networks:
-      - homelab-net
       - zabbix-net
       - zabbix-db-net
       - zabbix-proxy-net
 
 networks:
-  homelab-net:
-    external: true
   zabbix-net:
     external: true
   zabbix-db-net:
