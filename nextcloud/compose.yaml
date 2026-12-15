@@ -2,6 +2,7 @@
 services:
   app:
     image: nextcloud:35.0.4-apache
+    container_name: nextcloud
     restart: always
     volumes:
       - nextcloud-data:/var/www/html
@@ -29,11 +30,13 @@ services:
 
   redis:
     image: valkey/valkey:9.2.2
+    container_name: nextcloud-redis
     networks:
       - nextcloud-net
 
   clamav:
     image: clamav/clamav:1.5.5-debian
+    container_name: clamav
     networks:
       - nextcloud-net
 
