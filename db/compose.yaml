@@ -2,22 +2,8 @@ services:
   db:
     image: postgres:17.12
     container_name: db
-    environment:
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - POSTGRES_DB=${POSTGRES_DB}
-      - GITEA_DB_USER=${GITEA_DB_USER}
-      - GITEA_DB_PASSWD=${GITEA_DB_PASSWD}
-      - GITEA_DB_NAME=${GITEA_DB_NAME}
-      - ZABBIX_DB_USER=${ZABBIX_DB_USER}
-      - ZABBIX_DB_PASSWD=${ZABBIX_DB_PASSWD}
-      - ZABBIX_DB_NAME=${ZABBIX_DB_NAME}
-      - VAULT_DB_USER=${VAULT_DB_USER}
-      - VAULT_DB_PASSWD=${VAULT_DB_PASSWD}
-      - VAULT_DB_NAME=${VAULT_DB_NAME}
-      - SEMAPHORE_DB_USER=${SEMAPHORE_DB_USER}
-      - SEMAPHORE_DB_PASSWD=${SEMAPHORE_DB_PASSWD}
-      - SEMAPHORE_DB_NAME=${SEMAPHORE_DB_NAME}
+    env_file:
+      - .env
     volumes:
       - db-data-17:/var/lib/postgresql/data
       - ./init:/docker-entrypoint-initdb.d:ro
